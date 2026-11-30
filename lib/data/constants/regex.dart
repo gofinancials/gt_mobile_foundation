@@ -211,6 +211,21 @@ class AppRegex {
   /// (`Jr.`) does, but not start with one.
   static final nameBoundary = RegExp(r"^[ .'-]|[ '-]$");
   static final containsLetter = RegExp(r'[A-Za-z]');
+
+  /// The characters a transfer narration may hold: ASCII letters, digits, the
+  /// space and common punctuation.
+  ///
+  /// Leaving out `<` and `>` removes markup, and leaving out `"`, `;`, the
+  /// backtick and the backslash removes the usual quoting and escape
+  /// characters, since a narration travels on to systems that may not treat
+  /// it as plain text.
+  static const _narrationCharacters = r"A-Za-z0-9 .,'\-/#&():?!";
+
+  /// One character a narration may hold. See [narration].
+  static final narrationCharacter = RegExp('[$_narrationCharacters]');
+
+  /// A narration made only of [narrationCharacter]s.
+  static final narration = RegExp('^[$_narrationCharacters]+\$');
   static final address = RegExp(r"^[A-Za-z0-9 #&(),./'-]+$");
   static final label = RegExp(r"^[A-Za-z0-9 &(),./'-]+$");
   static final identifier = RegExp(r'^[A-Za-z0-9/-]+$');

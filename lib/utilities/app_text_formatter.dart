@@ -846,3 +846,25 @@ class AppPhoneNumberFormatter extends TextInputFormatter {
     }
   }
 }
+
+/// {@category Utilities}
+/// A [TextInputFormatter] that keeps only the characters a transfer narration
+/// may hold, [AppRegex.narrationCharacter], and drops the rest.
+///
+/// A character outside the rule typed into the field does nothing. A paste
+/// keeps its allowed characters instead of being refused whole:
+/// `Rent – #45, Ọlá's flat <b>` becomes `Rent  #45, l's flat b`.
+///
+/// It filters characters only. Limit the length with
+/// [LengthLimitingTextInputFormatter] or the field's `maxLength`, set to
+/// [maxLength], and check the saved value with
+/// [AppValidators.narrationValidator].
+class AppNarrationFormatter extends FilteringTextInputFormatter {
+  /// Creates a formatter that keeps only narration characters.
+  AppNarrationFormatter() : super.allow(AppRegex.narrationCharacter);
+
+  /// The most characters a narration may hold.
+  ///
+  /// NIP allows 100, so 50 leaves room.
+  static const maxLength = 50;
+}

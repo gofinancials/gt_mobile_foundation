@@ -594,4 +594,27 @@ class AppValidators {
 
     return errorMessage;
   }
+
+  /// Validates an optional transfer narration.
+  ///
+  /// An empty or null narration is valid. Otherwise every character must be
+  /// an [AppRegex.narrationCharacter], and the narration at most [maxLength]
+  /// characters long. [AppNarrationFormatter] keeps typed and pasted text
+  /// inside the rule; this catches text set on the field another way, such as
+  /// a prefilled or restored note.
+  static String? narrationValidator(
+    String? text, {
+    required String errorMessage,
+    int maxLength = AppNarrationFormatter.maxLength,
+  }) {
+    if (_isEmpty(text)) return null;
+
+    final narration = text!;
+
+    if (narration.length > maxLength) return errorMessage;
+
+    if (AppRegex.narration.hasMatch(narration)) return null;
+
+    return errorMessage;
+  }
 }

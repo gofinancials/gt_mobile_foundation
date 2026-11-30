@@ -348,4 +348,58 @@ void main() {
       expect(validate('10000', isRequired: false), 'invalidPostcode');
     });
   });
+
+  group('AppValidators.narrationValidator', () {
+    const message = 'invalidNarration';
+
+    String? validate(String? text, {int? maxLength}) {
+      final validator = AppValidators.narrationValidator;
+      final limit = maxLength ?? AppNarrationFormatter.maxLength;
+
+      return validator(text, errorMessage: message, maxLength: limit);
+    }
+
+    final valid = <String, String?>{
+      'no narration': null,
+      'an empty narration': '',
+      'a blank narration': '   ',
+      'plain text': 'School fees',
+      'common punctuation': "Rent #4/B, Ade's flat (paid) & co. - ok? yes!",
+      'exactly 50 characters': 'a' * 50,
+    };
+
+    valid.forEach((label, value) {
+      test('accepts $label', () {
+        expect(validate(value), isNull);
+      });
+    });
+
+    final invalid = <String, String>{
+      'the VAPT payload': '<script>alert(0)</script>',
+      'a double quote': 'Rent "May"',
+      'a semicolon': 'Rent; May',
+      'a backtick': 'Rent `May`',
+      'a backslash': r'Rent\May',
+      'braces': 'Rent {May}',
+      'an at sign': 'rent@home',
+      'a dollar sign': r'$50 rent',
+      'a line break': 'Rent\nMay',
+      'a tab': 'Rent\tMay',
+      'an accented letter': 'Ọlá',
+      'an en dash': 'Rent – May',
+      'the curly apostrophe': 'Ade’s rent',
+      'an emoji': 'Rent 😀',
+      '51 characters': 'a' * 51,
+    };
+
+    invalid.forEach((label, value) {
+      test('rejects $label', () {
+        expect(validate(value), message);
+      });
+    });
+
+    test('honours a custom maxLength', () {
+      expect(validate('Rent for May', maxLength: 4), message);
+    });
+  });
 }
